@@ -21,12 +21,29 @@
 			remoteGlobalIDString = 4F18D0C82DBA6BF100E25368;
 			remoteInfo = Rosary;
 		};
+		4F350DD43019397300D4A35B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4F18D0C12DBA6BF100E25368 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4F350DC63019397100D4A35B;
+			remoteInfo = "Rosary for Mac";
+		};
+		4F350DDE3019397300D4A35B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4F18D0C12DBA6BF100E25368 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4F350DC63019397100D4A35B;
+			remoteInfo = "Rosary for Mac";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		4F18D0C92DBA6BF100E25368 /* Rosary.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Rosary.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4F18D0DB2DBA6BF200E25368 /* RosaryTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RosaryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4F18D0E52DBA6BF200E25368 /* RosaryUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RosaryUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4F350DC73019397100D4A35B /* Rosary for Mac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Rosary for Mac.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		4F350DD33019397300D4A35B /* Rosary for MacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Rosary for MacTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		4F350DDD3019397300D4A35B /* Rosary for MacUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Rosary for MacUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		4FE25AF12DCBB2D200B6FC2E /* Rosary.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = Rosary.xctestplan; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -59,6 +76,21 @@
 			path = RosaryUITests;
 			sourceTree = "<group>";
 		};
+		4F350DC83019397100D4A35B /* Rosary for Mac */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Rosary for Mac";
+			sourceTree = "<group>";
+		};
+		4F350DD63019397300D4A35B /* Rosary for MacTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Rosary for MacTests";
+			sourceTree = "<group>";
+		};
+		4F350DE03019397300D4A35B /* Rosary for MacUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Rosary for MacUITests";
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -83,6 +115,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4F350DC43019397100D4A35B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4F350DD03019397300D4A35B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4F350DDA3019397300D4A35B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -93,6 +146,9 @@
 				4F18D0CB2DBA6BF100E25368 /* Rosary */,
 				4F18D0DE2DBA6BF200E25368 /* RosaryTests */,
 				4F18D0E82DBA6BF200E25368 /* RosaryUITests */,
+				4F350DC83019397100D4A35B /* Rosary for Mac */,
+				4F350DD63019397300D4A35B /* Rosary for MacTests */,
+				4F350DE03019397300D4A35B /* Rosary for MacUITests */,
 				4F18D0CA2DBA6BF100E25368 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -103,6 +159,9 @@
 				4F18D0C92DBA6BF100E25368 /* Rosary.app */,
 				4F18D0DB2DBA6BF200E25368 /* RosaryTests.xctest */,
 				4F18D0E52DBA6BF200E25368 /* RosaryUITests.xctest */,
+				4F350DC73019397100D4A35B /* Rosary for Mac.app */,
+				4F350DD33019397300D4A35B /* Rosary for MacTests.xctest */,
+				4F350DDD3019397300D4A35B /* Rosary for MacUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -178,6 +237,74 @@
 			productReference = 4F18D0E52DBA6BF200E25368 /* RosaryUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		4F350DC63019397100D4A35B /* Rosary for Mac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4F350DE53019397300D4A35B /* Build configuration list for PBXNativeTarget "Rosary for Mac" */;
+			buildPhases = (
+				4F350DC33019397100D4A35B /* Sources */,
+				4F350DC43019397100D4A35B /* Frameworks */,
+				4F350DC53019397100D4A35B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4F350DC83019397100D4A35B /* Rosary for Mac */,
+			);
+			name = "Rosary for Mac";
+			packageProductDependencies = (
+			);
+			productName = "Rosary for Mac";
+			productReference = 4F350DC73019397100D4A35B /* Rosary for Mac.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4F350DD23019397300D4A35B /* Rosary for MacTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4F350DE83019397300D4A35B /* Build configuration list for PBXNativeTarget "Rosary for MacTests" */;
+			buildPhases = (
+				4F350DCF3019397300D4A35B /* Sources */,
+				4F350DD03019397300D4A35B /* Frameworks */,
+				4F350DD13019397300D4A35B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4F350DD53019397300D4A35B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4F350DD63019397300D4A35B /* Rosary for MacTests */,
+			);
+			name = "Rosary for MacTests";
+			packageProductDependencies = (
+			);
+			productName = "Rosary for MacTests";
+			productReference = 4F350DD33019397300D4A35B /* Rosary for MacTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4F350DDC3019397300D4A35B /* Rosary for MacUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4F350DEB3019397300D4A35B /* Build configuration list for PBXNativeTarget "Rosary for MacUITests" */;
+			buildPhases = (
+				4F350DD93019397300D4A35B /* Sources */,
+				4F350DDA3019397300D4A35B /* Frameworks */,
+				4F350DDB3019397300D4A35B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4F350DDF3019397300D4A35B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4F350DE03019397300D4A35B /* Rosary for MacUITests */,
+			);
+			name = "Rosary for MacUITests";
+			packageProductDependencies = (
+			);
+			productName = "Rosary for MacUITests";
+			productReference = 4F350DDD3019397300D4A35B /* Rosary for MacUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -185,7 +312,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1620;
+				LastSwiftUpdateCheck = 2600;
 				LastUpgradeCheck = 1620;
 				TargetAttributes = {
 					4F18D0C82DBA6BF100E25368 = {
@@ -198,6 +325,17 @@
 					4F18D0E42DBA6BF200E25368 = {
 						CreatedOnToolsVersion = 16.2;
 						TestTargetID = 4F18D0C82DBA6BF100E25368;
+					};
+					4F350DC63019397100D4A35B = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					4F350DD23019397300D4A35B = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 4F350DC63019397100D4A35B;
+					};
+					4F350DDC3019397300D4A35B = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 4F350DC63019397100D4A35B;
 					};
 				};
 			};
@@ -218,6 +356,9 @@
 				4F18D0C82DBA6BF100E25368 /* Rosary */,
 				4F18D0DA2DBA6BF200E25368 /* RosaryTests */,
 				4F18D0E42DBA6BF200E25368 /* RosaryUITests */,
+				4F350DC63019397100D4A35B /* Rosary for Mac */,
+				4F350DD23019397300D4A35B /* Rosary for MacTests */,
+				4F350DDC3019397300D4A35B /* Rosary for MacUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -238,6 +379,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		4F18D0E32DBA6BF200E25368 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4F350DC53019397100D4A35B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4F350DD13019397300D4A35B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4F350DDB3019397300D4A35B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -268,6 +430,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4F350DC33019397100D4A35B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4F350DCF3019397300D4A35B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4F350DD93019397300D4A35B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -280,6 +463,16 @@
 			isa = PBXTargetDependency;
 			target = 4F18D0C82DBA6BF100E25368 /* Rosary */;
 			targetProxy = 4F18D0E62DBA6BF200E25368 /* PBXContainerItemProxy */;
+		};
+		4F350DD53019397300D4A35B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4F350DC63019397100D4A35B /* Rosary for Mac */;
+			targetProxy = 4F350DD43019397300D4A35B /* PBXContainerItemProxy */;
+		};
+		4F350DDF3019397300D4A35B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4F350DC63019397100D4A35B /* Rosary for Mac */;
+			targetProxy = 4F350DDE3019397300D4A35B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -535,6 +728,160 @@
 			};
 			name = Release;
 		};
+		4F350DE63019397300D4A35B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AVHBF8657S;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "chidume.nnamdi.Rosary-for-Mac";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4F350DE73019397300D4A35B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AVHBF8657S;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "chidume.nnamdi.Rosary-for-Mac";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		4F350DE93019397300D4A35B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AVHBF8657S;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "chidume.nnamdi.Rosary-for-MacTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Rosary for Mac.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Rosary for Mac";
+			};
+			name = Debug;
+		};
+		4F350DEA3019397300D4A35B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AVHBF8657S;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "chidume.nnamdi.Rosary-for-MacTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Rosary for Mac.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Rosary for Mac";
+			};
+			name = Release;
+		};
+		4F350DEC3019397300D4A35B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AVHBF8657S;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "chidume.nnamdi.Rosary-for-MacUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = "Rosary for Mac";
+			};
+			name = Debug;
+		};
+		4F350DED3019397300D4A35B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AVHBF8657S;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "chidume.nnamdi.Rosary-for-MacUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = "Rosary for Mac";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -570,6 +917,33 @@
 			buildConfigurations = (
 				4F18D0F62DBA6BF200E25368 /* Debug */,
 				4F18D0F72DBA6BF200E25368 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4F350DE53019397300D4A35B /* Build configuration list for PBXNativeTarget "Rosary for Mac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4F350DE63019397300D4A35B /* Debug */,
+				4F350DE73019397300D4A35B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4F350DE83019397300D4A35B /* Build configuration list for PBXNativeTarget "Rosary for MacTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4F350DE93019397300D4A35B /* Debug */,
+				4F350DEA3019397300D4A35B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4F350DEB3019397300D4A35B /* Build configuration list for PBXNativeTarget "Rosary for MacUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4F350DEC3019397300D4A35B /* Debug */,
+				4F350DED3019397300D4A35B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
