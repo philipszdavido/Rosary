@@ -10,7 +10,7 @@ import SwiftData
 
 @main
 struct RosaryApp: App {
-    var sharedModelContainer: ModelContainer = {
+    let sharedModelContainer: ModelContainer = {
         let schema = Schema([
             PrayerSwiftDataItem.self,
             CustomPrayer.self
@@ -23,14 +23,14 @@ struct RosaryApp: App {
             fatalError("Could not create ModelContainer: \(error)")
         }
     }()
-    
-    @StateObject var settings = GlobalSettings()
+
+    @State private var settings = AppSettings()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environmentObject(settings)
-                .preferredColorScheme(settings.theme == .dark ? .dark : .light)
+                .environment(settings)
+                .preferredColorScheme(settings.theme.colorScheme)
         }
         .modelContainer(sharedModelContainer)
     }

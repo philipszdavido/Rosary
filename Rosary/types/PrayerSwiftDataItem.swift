@@ -1,8 +1,11 @@
 //
-//  Item.swift
+//  PrayerSwiftDataItem.swift
 //  Rosary
 //
 //  Created by Chidume Nnamdi on 24/04/2025.
+//
+//  NOTE: stored properties are the persisted schema. Do not rename or remove
+//  them without a SwiftData migration plan.
 //
 
 import Foundation
@@ -23,44 +26,16 @@ class PrayerSwiftDataItem {
         data: String,
         orderIndex: Int,
         type: PrayerEnum = .single,
-        customPrayer: CustomPrayer
-    ) {
-        self.name = name
-        self.data = data
-        self.orderIndex = orderIndex
-        self.customPrayer = customPrayer
-        self.type = type
-    }
-        
-    init(
-        name: String,
-        data: String,
-        orderIndex: Int,
-        type: PrayerEnum = .single
+        sectionId: UUID? = nil,
+        customPrayer: CustomPrayer? = nil
     ) {
         self.name = name
         self.data = data
         self.orderIndex = orderIndex
         self.type = type
-    }
-    
-    init(
-        name: String,
-        data: String,
-        orderIndex: Int,
-        type: PrayerEnum = .single,
-        sectionId: UUID = UUID(),
-        customPrayer: CustomPrayer
-    ) {
-        self.name = name
-        self.data = data
-        self.orderIndex = orderIndex
         self.sectionId = sectionId
         self.customPrayer = customPrayer
-        self.type = type
     }
-
-
 }
 
 @Model
