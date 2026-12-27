@@ -8,8 +8,8 @@ Rosary Companion: a SwiftUI + SwiftData iOS app for praying the Rosary and other
 
 Targets in `Rosary.xcodeproj`:
 - `Rosary` (iOS 18.2+) — the real app, sources in `Rosary/`.
-- `RosaryTests` (Swift Testing) / `RosaryUITests` (XCTest) — placeholder tests only.
-- `Rosary for Mac` (+ Tests/UITests, macOS 26.0) — an untouched Xcode template ("Hello, world!"); it does not share code with the iOS target. iOS code imports `UIKit` (e.g. `GlobalSettings`, `Speech.swift`), so it won't compile for macOS as-is.
+- `RosaryTests` (Swift Testing) / `RosaryUITests` (XCTest).
+- `Rosary for Mac` (+ Tests/UITests, macOS 26.0) — an untouched Xcode template ("Hello, world!"); it does not share code with the iOS target. iOS code imports `UIKit` (e.g. `Theme.swift`, `AppSettings.swift`), so it won't compile for macOS as-is.
 
 The project uses file-system synchronized groups: new `.swift` files dropped into `Rosary/` are picked up automatically — no need to edit `project.pbxproj`.
 
@@ -24,31 +24,36 @@ xcodebuild test -project Rosary.xcodeproj -scheme Rosary -destination 'platform=
 
 # Run a single test
 xcodebuild test -project Rosary.xcodeproj -scheme Rosary -destination 'platform=iOS Simulator,name=iPhone 16' \
-  -only-testing:RosaryTests/RosaryTests/example
+  -only-testing:RosaryTests/BeadMapTests
 ```
 
 Pick an installed simulator with `xcrun simctl list devices available`. There is no linter configured. CI (`.github/workflows/ios.yml`) runs `build-for-testing` / `test-without-building` on the first target of the project on any available iPhone simulator, on push/PR to `main`.
 
 ## Architecture
 
-### Prayer model: two parallel representations
-- `Prayer` (`types/Types.swift`) — a plain `Codable` struct used by all views. `type: PrayerEnum` drives behavior: `.single` (one text), `.series` (ordered list of prayers), `.rosary` (custom rosary), `.bead` (a prayer counted on a bead — Our Father / Hail Mary inside a rosary sequence).
-- SwiftData `@Model`s (`types/PrayerSwiftDataItem.swift`) — `CustomPrayer` (a user-created series/rosary container, `isRosary` flag) owning `[PrayerSwiftDataItem]` (its individual prayer steps). Registered in the `ModelContainer` in `RosaryApp.swift`.
-- `extensions/Prayer.swift` converts models → `Prayer`. A `CustomPrayer` becomes a `Prayer` of type `.rosary`/`.series` with empty `data` and the **same `id`**; views later re-fetch its steps by matching `CustomPrayer.id == prayer.id` (see `PrayerData.loadPrayersWithId`, `RosaryView2.loadPrayers`). Preserve this id linkage when creating/editing custom prayers (`PrayerData.save` copies `prayer.id` onto the `CustomPrayer` and each step's id onto its item).
+Folders under `Rosary/`: `DesignSystem/` (look & feel), `Content/` (built-in texts), `Services/` (settings, speech, persistence), `Features/<Screen>/` (views), `types/` (models).
+
+### Design system
+Monochrome editorial style (from `images/design.jpg`). `DesignSystem/Theme.swift` defines adaptive colors (`.ink`, `.paper`, `.mist`, `.inkSecondary`, `.hairline`) and `Font.serif(_:)` (New York, Dynamic-Type scaled). `Artwork.swift` draws `Blob`, `DotGrid`, `Hatch` and composed `EditorialArt` with `Shape`/`Canvas` (single draw call each). `Components.swift`: `.primary`/`.secondary` button styles, `SquareCheck`, `ReaderHeader` ("Step x/y" · bookmark · menu), `Chip`, `EditorialEmptyState`, `.toast(_:)`. Sheets must set `.tint(Color.ink)` themselves (they don't inherit the TabView tint).
+
+### Prayer model
+- `Prayer` (`types/Types.swift`): plain struct used by all views. `type: PrayerEnum` — `.single`, `.series`, `.rosary`, `.bead` (counted on a bead). Optional `caption` (e.g. mystery fruit/scripture; not persisted).
+- SwiftData (`types/PrayerSwiftDataItem.swift`) — **schema unchanged from v1, keep it that way without a migration plan**: a custom single prayer is a `PrayerSwiftDataItem` with `customPrayer == nil`; a series/rosary is a `CustomPrayer` (`isRosary`) owning `PrayerSwiftDataItem`s. The relationship has no cascade rule and the array is unordered: always go through `PrayerStore` (`Services/PrayerStore.swift`), which writes `orderIndex`, sorts on read, and deletes child items explicitly. Lists sort by `orderIndex` descending (new items get max+1).
+- The composer edits a `PrayerDraft` value (`DraftStep`s); nothing touches SwiftData until `PrayerStore.save`, which preserves the stored id when editing.
 
 ### Built-in content
-- Prayer texts are hardcoded `static let` strings on `PrayerData` (`utils/PrayerData.swift`); `PrayerData.prayers` / `quickPrayers` are the built-in lists. Underscore-prefixed variants (`_hailMary`, etc.) are short stubs.
-- `RosaryUtils.constructRosary()` builds the standard rosary as a flat `[Prayer]` sequence (opening prayers, 5 decades with mystery titles, 1 Our Father + 10 Hail Marys as `.bead`, closing). Mysteries come from `RosaryMystery` (`utils/MysteryUtils.swift`), chosen by weekday.
-- `Rosary/prayers.json` and `utils/JSONUtils.swift` (`decode`, `savePrayers`, `loadPrayers`) are currently unused by the app.
+`Content/PrayerText+*.swift` hold traditional, public-domain texts (keep files small). `PrayerLibrary.all` is the catalogue (`LibraryEntry` with `.text` or `.steps`, slug-based stable ids via `UUID.stable`). `PrayerSeries` builds guided series (Angelus, Divine Mercy Chaplet, routines). `Content/Rosary.swift`: `MysterySet` (weekday assignment, mysteries with fruit/scripture) and `RosaryBuilder` (opening 7 steps, 5 × [mystery, Our Father, 10 Hail Marys, Glory Be, Fatima], closing 3 = 80 steps, 59 beads).
 
-### Playback / speech
-- `PrayerSpeaker` (`utils/Speech.swift`) is an `ObservableObject` holding a `prayerQueue` and `currentPrayerIndex`; it speaks the current prayer and, in auto mode, advances on `didFinish`. It publishes `currentWordRange` for word highlighting. When "speak aloud" is off it still synthesizes with volume 0 so highlighting keeps working; `speakMute` is a timer-based alternative.
-- `RosarySpeaker` subclasses it and tracks `bead` — the index increments/decrements only when the current prayer's type is `.bead`, so bead UI stays in sync with the flat sequence. Rosary and series views (`RosaryView`, `SeriesPrayerView`) own a `RosarySpeaker`; `SinglePrayerView` owns a `PrayerSpeaker`.
-- `RosaryType` (`.none` → user picks `.auto` or `.manual`) selects `AutoBottomBar` vs `ManualBottomBar`.
+### Reader & speech
+- Routes: `PrayerRoute` (`.library(slug)`, `.rosary(MysterySet)`, `.customSeries(id)`, `.customSingle(id)`) → `ReaderDestination` resolves a `ReaderSession` → `ReaderView`. Every tab's `NavigationStack` registers `navigationDestination(for: PrayerRoute.self)`.
+- `ReaderView` is the single reader: one step = dot-grid layout; many steps = blob header, `BeadStrip`, prev / play / NEXT STEP. `BeadMap` precomputes bead runs once per session.
+- `PrayerPlayer` (`Services/PrayerPlayer.swift`) is `@MainActor @Observable`: steps, `index`, `status`, `wordRange`. Only `HighlightedPrayerText` reads `wordRange`, so per-word updates don't re-render the screen — keep it that way. Playing reads continuously; jumping while playing keeps reading. Silent mode synthesises at volume 0 so highlighting still works. Utterance callbacks are matched by identity to ignore stale ones.
 
-### Settings
-- `GlobalSettings` (`utils/GlobalSettings.swift`) is the single `ObservableObject` injected via `.environmentObject` from `RosaryApp`. Each `@Published` property persists itself to `UserDefaults` in `didSet` (colors archived via `NSKeyedArchiver`). `showTabBar` is the exception — runtime-only, used to hide the tab bar during flows.
-- Note: `PrayerSpeaker()` creates its own `GlobalSettings()` to read voice/rate/speakAloud at init; it does not observe later changes to the environment object.
+### Settings & favourites
+`AppSettings` (`Services/AppSettings.swift`) is `@Observable`, injected with `.environment(settings)` and read via `@Environment(AppSettings.self)`. Each property persists to `UserDefaults` in `didSet` (missing keys fall back to defaults via `object(forKey:)`). Favourites are string keys: `builtin:<slug>`, `rosary`, `custom:<uuid>`.
 
 ### Navigation
-`ContentView` is a `TabView`: Prayers (`PrayersViewV2`), Add Prayer (`AddCustomPrayerView` → single/series/rosary editors), Manage Prayers, Settings. `PrayersViewV2` routes each `Prayer` to `RosaryView2` / `SinglePrayerView` / `SeriesPrayerView` by `type`. Several files have `V2` successors (`PrayersViewV2`, `AddCustomRosaryV2`, `RosaryView2`) — the V2 versions are the ones wired into navigation.
+`ContentView` tabs: Today (`HomeView`), Library, My Prayers, Settings. One app-wide composer sheet (`ComposerSheet`, driven by `ComposerStart`: `.new(kind?)`, `.template`, `.edit(draft)`) is presented from `ContentView`; screens set the `composer` binding. The composer blocks swipe-dismiss while dirty and confirms before discarding.
+
+### Tests
+`RosaryTests` (Swift Testing): rosary structure, weekday mysteries, library consistency, `BeadMap`, draft validation, `PrayerStore` round-trips on an in-memory container. `RosaryUITests`: smoke flows (rosary, library, compose); set `TEST_RUNNER_SCREENSHOT_DIR=<dir>` to save screenshots. Buttons using `.textCase(.uppercase)` expose uppercased accessibility labels — query them case-insensitively.
