@@ -33,5 +33,9 @@ struct RosaryApp: App {
                 .preferredColorScheme(settings.theme.colorScheme)
         }
         .modelContainer(sharedModelContainer)
+        #if os(macOS)
+        .defaultSize(width: 1040, height: 780)
+        .windowToolbarStyle(.unified)
+        #endif
     }
 }

@@ -77,9 +77,10 @@ struct SingleEditor: View {
             }
         }
         .background(Color.paper)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .safeAreaInset(edge: .bottom) { footer }
         .toolbar {
+            #if os(iOS)
             ToolbarItemGroup(placement: .keyboard) {
                 if focus == .body {
                     Button("+ Amen") { append("Amen.") }
@@ -88,11 +89,17 @@ struct SingleEditor: View {
                 Spacer()
                 Button("Done") { focus = nil }.fontWeight(.semibold)
             }
+            #else
+            ToolbarItemGroup(placement: .secondaryAction) {
+                Button("Insert Amen") { append("Amen.") }
+                Button("Insert Glory Be") { append(PrayerText.gloryBe) }
+            }
+            #endif
         }
         .onAppear {
             if draft.trimmedTitle.isEmpty { focus = .title }
         }
-        .fullScreenCover(item: $preview) { item in
+        .readerCover(item: $preview) { item in
             ReaderView(session: item.session)
         }
     }

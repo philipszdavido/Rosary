@@ -25,6 +25,15 @@ enum DraftKind: String, CaseIterable, Identifiable {
         }
     }
 
+    /// SF Symbol describing the kind.
+    var symbol: String {
+        switch self {
+        case .single: return "text.quote"
+        case .series: return "list.number"
+        case .rosary: return "circle.dotted"
+        }
+    }
+
     var shortTitle: String {
         switch self {
         case .single: return "Single"

@@ -115,9 +115,11 @@ final class PrayerPlayer {
     /// Call when the reader goes away.
     func teardown() {
         stop()
+        #if os(iOS)
         DispatchQueue.global(qos: .utility).async {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
+        #endif
     }
 
     func next() {
@@ -178,6 +180,7 @@ final class PrayerPlayer {
     @ObservationIgnored private var audioCategoryIsLoud: Bool?
 
     private func activateAudio() {
+        #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         if audioCategoryIsLoud != speakAloud {
             if speakAloud {
@@ -188,6 +191,7 @@ final class PrayerPlayer {
             audioCategoryIsLoud = speakAloud
         }
         try? session.setActive(true)
+        #endif
     }
 
     private func handleRange(_ id: ObjectIdentifier, _ range: NSRange) {
@@ -212,8 +216,8 @@ final class PrayerPlayer {
 
 /// Forwards synthesizer callbacks to the main actor.
 private final class SynthDelegate: NSObject, AVSpeechSynthesizerDelegate {
-    var onRange: (@MainActor (ObjectIdentifier, NSRange) -> Void)?
-    var onFinish: (@MainActor (ObjectIdentifier) -> Void)?
+    nonisolated(unsafe) var onRange: (@MainActor (ObjectIdentifier, NSRange) -> Void)?
+    nonisolated(unsafe) var onFinish: (@MainActor (ObjectIdentifier) -> Void)?
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString characterRange: NSRange, utterance: AVSpeechUtterance) {
         let id = ObjectIdentifier(utterance)
@@ -235,8 +239,10 @@ enum VoicePreview {
 
     static func play(_ voice: AVSpeechSynthesisVoice, rate: Float) {
         synth.stopSpeaking(at: .immediate)
+        #if os(iOS)
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
+        #endif
         let u = AVSpeechUtterance(string: "Hail Mary, full of grace, the Lord is with thee.")
         u.voice = voice
         u.rate = rate

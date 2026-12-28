@@ -83,8 +83,7 @@ struct MyPrayersView: View {
                 if total == 0 {
                     EditorialEmptyState(
                         title: "Compose your first prayer",
-                        message: "Write a personal prayer, chain favourites into a morning routine, or build a rosary of your own. Everything you make lives here.",
-                        art: .cloud
+                        message: "Write a personal prayer, chain favourites into a morning routine, or build a rosary of your own. Everything you make lives here."
                     ) {
                         Button("Create a prayer") { composer = .new(nil) }.buttonStyle(.primary)
                     }
@@ -137,9 +136,11 @@ struct MyPrayersView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .readableWidth()
             .background(Color.paper)
             .searchable(text: $search, prompt: "Search my prayers")
-            .navigationBarTitleDisplayMode(.inline)
+            .macNavigationTitle("My Prayers")
+            .inlineNavigationTitle()
             .navigationDestination(for: PrayerRoute.self) { ReaderDestination(route: $0) }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -192,7 +193,7 @@ private struct RowView: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            KindGlyph(kind: row.kind)
+            KindSymbol(kind: row.kind)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(row.title).font(.serif(18, relativeTo: .headline)).foregroundStyle(Color.ink).lineLimit(1)
@@ -209,20 +210,3 @@ private struct RowView: View {
     }
 }
 
-/// Tiny monochrome badge per kind.
-private struct KindGlyph: View {
-    let kind: DraftKind
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Color.mist)
-            switch kind {
-            case .single: DotGrid(spacing: 5, radius: 0.7, color: .inkSecondary).padding(6)
-            case .series: Hatch(spacing: 7, length: 4, color: .inkSecondary).padding(5)
-            case .rosary: Blob(variant: 1).fill(Color.ink).padding(9)
-            }
-        }
-        .frame(width: 42, height: 42)
-        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-        .accessibilityHidden(true)
-    }
-}

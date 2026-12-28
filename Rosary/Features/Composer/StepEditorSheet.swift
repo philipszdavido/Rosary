@@ -91,7 +91,7 @@ struct StepEditorSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .background(Color.paper)
             .navigationTitle(isNew ? "New step" : "Edit step")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -105,6 +105,7 @@ struct StepEditorSheet: View {
         }
         .tint(Color.ink)
         .presentationDetents([.large])
+        .macSheetFrame(width: 520, height: 620)
     }
 
     private func commit() {

@@ -7,7 +7,6 @@
 //
 
 import SwiftUI
-import UIKit
 import AVFoundation
 
 enum AppTheme: Int, CaseIterable, Identifiable {
@@ -79,14 +78,14 @@ final class AppSettings {
 
 private extension UserDefaults {
     func setColor(_ color: Color, forKey key: String) {
-        if let data = try? NSKeyedArchiver.archivedData(withRootObject: UIColor(color), requiringSecureCoding: true) {
+        if let data = try? NSKeyedArchiver.archivedData(withRootObject: PlatformColor(color), requiringSecureCoding: true) {
             set(data, forKey: key)
         }
     }
 
     func color(forKey key: String) -> Color? {
         guard let data = data(forKey: key),
-              let ui = try? NSKeyedUnarchiver.unarchivedObject(ofClass: UIColor.self, from: data) else { return nil }
-        return Color(uiColor: ui)
+              let c = try? NSKeyedUnarchiver.unarchivedObject(ofClass: PlatformColor.self, from: data) else { return nil }
+        return Color(platformColor: c)
     }
 }

@@ -89,8 +89,10 @@ struct SettingsView: View {
             }
             .tint(Color.ink)
             .scrollContentBackground(.hidden)
+            .readableWidth(680)
             .background(Color.paper)
-            .navigationBarTitleDisplayMode(.inline)
+            .macNavigationTitle("Settings")
+            .inlineNavigationTitle()
         }
     }
 
@@ -145,7 +147,7 @@ struct VoicePickerView: View {
         }
         .tint(Color.ink)
         .navigationTitle("Voice")
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .task { if voices.isEmpty { voices = AVSpeechSynthesisVoice.speechVoices() } }
     }
 
@@ -193,7 +195,6 @@ struct AboutView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                EditorialArt(style: .cover).frame(height: 220)
                 Text("Rosary Companion").font(.serif(32, relativeTo: .largeTitle)).foregroundStyle(Color.ink)
                 Text("Pray the Holy Rosary and the Church's traditional prayers, read aloud or at your own pace, and compose prayers of your own.")
                     .foregroundStyle(Color.inkSecondary)
@@ -207,6 +208,6 @@ struct AboutView: View {
             .padding(.vertical, 16)
         }
         .background(Color.paper)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 }

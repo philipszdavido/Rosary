@@ -83,12 +83,14 @@ struct LibraryView: View {
                     }
                 }
                 .padding(.bottom, 40)
+                .readableWidth()
             }
             .background(Color.paper)
             .scrollDismissesKeyboard(.immediately)
             .searchable(text: $search, prompt: "Search titles or words")
+            .macNavigationTitle("Library")
             .navigationDestination(for: PrayerRoute.self) { ReaderDestination(route: $0) }
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
         }
     }
 }

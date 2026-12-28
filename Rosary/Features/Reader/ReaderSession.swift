@@ -92,8 +92,7 @@ private struct MissingPrayerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             EditorialEmptyState(title: "Nothing to pray here",
-                                message: "This prayer was deleted or has no steps yet. Add some prayers to it from My Prayers.",
-                                art: .dots) {
+                                message: "This prayer was deleted or has no steps yet. Add some prayers to it from My Prayers.") {
                 Button("Go back") { dismiss() }.buttonStyle(.primary)
             }
         }

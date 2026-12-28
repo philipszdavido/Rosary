@@ -7,7 +7,6 @@
 //
 
 import SwiftUI
-import UIKit
 
 struct ReaderView: View {
     @State private var session: ReaderSession
@@ -62,23 +61,24 @@ struct ReaderView: View {
                 SeriesControls(player: player, onDone: { dismiss() })
             }
         }
+        .readableWidth()
         .background(Color.paper.ignoresSafeArea())
-        .toolbar(.hidden, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
+        .readerChrome()
         .sheet(isPresented: $showSteps) {
             StepsOutline(steps: player.steps, current: player.index) { player.jump(to: $0) }
                 .presentationDetents([.medium, .large])
+                .macSheetFrame(width: 420, height: 560)
         }
         .onAppear { configurePlayer() }
         .onChange(of: settings.speakAloud) { configurePlayer() }
         .onChange(of: settings.voiceRate) { configurePlayer() }
         .onChange(of: settings.voice) { configurePlayer() }
         .onChange(of: player.isPlaying) { _, playing in
-            UIApplication.shared.isIdleTimerDisabled = playing
+            IdleTimer.setDisabled(playing)
         }
         .onDisappear {
             player.teardown()
-            UIApplication.shared.isIdleTimerDisabled = false
+            IdleTimer.setDisabled(false)
         }
         .sensoryFeedback(.impact(weight: .light), trigger: player.index)
         .sensoryFeedback(.success, trigger: player.isFinished) { _, new in new }
@@ -154,6 +154,13 @@ private struct ProgressHairline: View {
 
 // MARK: - Single prayer layout (design screen 2)
 
+/// "About 1 min" at ~130 words per minute.
+private func readingTime(_ text: String) -> String {
+    let words = text.wordCount
+    let minutes = max(1, Int((Double(words) / 130).rounded(.up)))
+    return "\(words) words · about \(minutes) min"
+}
+
 private struct SingleLayout: View {
     let session: ReaderSession
     let player: PrayerPlayer
@@ -161,22 +168,25 @@ private struct SingleLayout: View {
     var body: some View {
         let prayer = session.steps[0]
         VStack(alignment: .leading, spacing: 0) {
-            DotGrid(spacing: 10, radius: 0.85, color: .inkTertiary)
-                .frame(height: 190)
-                .padding(.top, 8)
-
-            CircleIconButton(
-                systemImage: player.isPlaying ? "pause.fill" : "play.fill",
-                size: 44,
-                accessibilityLabel: player.isPlaying ? "Pause" : "Listen"
-            ) { player.togglePlay() }
-            .padding(.top, 32)
-
             Text(prayer.name)
-                .font(.serif(34, relativeTo: .largeTitle))
+                .font(.serif(36, relativeTo: .largeTitle))
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 24)
+                .padding(.top, 28)
+
+            HStack(spacing: 14) {
+                CircleIconButton(
+                    systemImage: player.isPlaying ? "pause.fill" : "play.fill",
+                    size: 44,
+                    accessibilityLabel: player.isPlaying ? "Pause" : "Listen"
+                ) { player.togglePlay() }
+                Text(readingTime(prayer.data))
+                    .font(.footnote)
+                    .foregroundStyle(Color.inkSecondary)
+            }
+            .padding(.top, 20)
+
+            Rectangle().fill(Color.hairline).frame(height: 1).padding(.top, 24)
 
             HighlightedPrayerText(text: prayer.data, player: player)
                 .padding(.top, 20)
@@ -199,12 +209,7 @@ private struct SeriesLayout: View {
             if player.isFinished {
                 FinishedHero(title: session.title)
             } else if let step = player.current {
-                ZStack {
-                    StepHero(title: step.name, kicker: session.kicker)
-                        .id(player.index)
-                        .transition(.opacity)
-                }
-                .animation(.easeInOut(duration: 0.2), value: player.index)
+                StepHero(title: step.name, kicker: session.kicker)
 
                 VStack(alignment: .leading, spacing: 24) {
                     if showBeads, !beads.isEmpty {
@@ -233,35 +238,20 @@ private struct StepHero: View {
     let kicker: String
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            Blob(variant: 2).fill(Color.mist)
-                .frame(width: 340, height: 230)
-                .offset(x: 150, y: 10)
-            DotGrid(spacing: 7, radius: 0.9, color: .inkTertiary)
-                .frame(width: 110, height: 120)
-                .offset(x: 250, y: -20)
-            Blob(variant: 1).fill(Color.ink)
-                .frame(width: 300, height: 250)
-                .offset(x: -70)
-            DotGrid(spacing: 7, radius: 1, color: .paper.opacity(0.85))
-                .frame(width: 26, height: 56)
-                .offset(x: 200, y: 82)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(kicker).kickerStyle(.paper.opacity(0.7))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                Text(title)
-                    .font(.serif(30, relativeTo: .largeTitle))
-                    .foregroundStyle(Color.paper)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.7)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(width: 190, alignment: .leading)
-            .padding(.leading, Metrics.page)
+        VStack(alignment: .leading, spacing: 10) {
+            Text(kicker).kickerStyle()
+                .lineLimit(1)
+            Text(title)
+                .font(.serif(34, relativeTo: .largeTitle))
+                .foregroundStyle(Color.ink)
+                .lineLimit(3)
+                .minimumScaleFactor(0.75)
+                .fixedSize(horizontal: false, vertical: true)
+            Rectangle().fill(Color.ink).frame(width: 36, height: 2).padding(.top, 6)
         }
-        .frame(maxWidth: .infinity, minHeight: 250, maxHeight: 250, alignment: .leading)
-        .clipped()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pageMargin()
+        .padding(.top, 28)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
@@ -271,7 +261,8 @@ private struct FinishedHero: View {
     let title: String
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            EditorialArt(style: .cover).frame(height: 240)
+            Text("Complete").kickerStyle()
+                .padding(.top, 28)
             Text("Amen.")
                 .font(.serif(44, relativeTo: .largeTitle))
                 .foregroundStyle(Color.ink)
@@ -294,17 +285,21 @@ private struct SeriesControls: View {
         HStack(spacing: 12) {
             CircleIconButton(systemImage: "chevron.left", size: 52, filled: false,
                              accessibilityLabel: "Previous step") { player.previous() }
+                .keyboardShortcut(.leftArrow, modifiers: [])
                 .disabled(player.isFirst && !player.isFinished)
                 .opacity(player.isFirst && !player.isFinished ? 0.3 : 1)
 
             CircleIconButton(systemImage: player.isPlaying ? "pause.fill" : "play.fill", size: 52,
                              accessibilityLabel: player.isPlaying ? "Pause" : "Read aloud") { player.togglePlay() }
+                .keyboardShortcut(.space, modifiers: [])
 
             if player.isFinished {
                 Button("Done", action: onDone).buttonStyle(.primary)
+                    .keyboardShortcut(.defaultAction)
             } else {
                 Button(player.isLast ? "Finish" : "Next step") { player.next() }
                     .buttonStyle(.primary)
+                    .keyboardShortcut(.rightArrow, modifiers: [])
             }
         }
         .pageMargin()
@@ -337,16 +332,16 @@ struct HighlightedPrayerText: View {
         guard let range = player.wordRange, player.status != .idle,
               range.location != NSNotFound, NSMaxRange(range) <= ns.length else {
             var a = AttributedString(text)
-            a.foregroundColor = .ink
+            a.swiftUI.foregroundColor = Color.ink
             return a
         }
         var spoken = AttributedString(ns.substring(to: range.location))
-        spoken.foregroundColor = .ink
+        spoken.swiftUI.foregroundColor = Color.ink
         var word = AttributedString(ns.substring(with: range))
-        word.foregroundColor = settings.highlightColor
-        word.underlineStyle = .single
+        word.swiftUI.foregroundColor = settings.highlightColor
+        word.swiftUI.underlineStyle = .single
         var rest = AttributedString(ns.substring(from: NSMaxRange(range)))
-        rest.foregroundColor = .inkSecondary
+        rest.swiftUI.foregroundColor = Color.inkSecondary
         return spoken + word + rest
     }
 }
@@ -394,7 +389,7 @@ private struct StepsOutline: View {
                 .onAppear { proxy.scrollTo(current, anchor: .center) }
             }
             .navigationTitle("All steps")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Close") { dismiss() } }
             }

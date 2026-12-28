@@ -9,7 +9,7 @@ Rosary Companion: a SwiftUI + SwiftData iOS app for praying the Rosary and other
 Targets in `Rosary.xcodeproj`:
 - `Rosary` (iOS 18.2+) — the real app, sources in `Rosary/`.
 - `RosaryTests` (Swift Testing) / `RosaryUITests` (XCTest).
-- `Rosary for Mac` (+ Tests/UITests, macOS 26.0) — an untouched Xcode template ("Hello, world!"); it does not share code with the iOS target. iOS code imports `UIKit` (e.g. `Theme.swift`, `AppSettings.swift`), so it won't compile for macOS as-is.
+- `Rosary for Mac` (macOS 26.0) — native macOS build of the same app. It compiles the shared `Rosary/` folder (minus `Info.plist`, `Assets.xcassets`, `Preview Content`, `prayers.json`, via a synchronized-group exception set) plus its own `Rosary for Mac/Assets.xcassets`. Its Swift settings match the iOS target (no default MainActor isolation). `Rosary for MacTests`/`UITests` are still template placeholders.
 
 The project uses file-system synchronized groups: new `.swift` files dropped into `Rosary/` are picked up automatically — no need to edit `project.pbxproj`.
 
@@ -18,6 +18,9 @@ The project uses file-system synchronized groups: new `.swift` files dropped int
 ```sh
 # Build (iOS simulator)
 xcodebuild build -project Rosary.xcodeproj -scheme Rosary -destination 'platform=iOS Simulator,name=iPhone 16'
+
+# Build (macOS)
+xcodebuild build -project Rosary.xcodeproj -scheme "Rosary for Mac" -destination 'platform=macOS'
 
 # Run all tests (uses Rosary.xctestplan: RosaryTests + RosaryUITests)
 xcodebuild test -project Rosary.xcodeproj -scheme Rosary -destination 'platform=iOS Simulator,name=iPhone 16'
@@ -34,7 +37,10 @@ Pick an installed simulator with `xcrun simctl list devices available`. There is
 Folders under `Rosary/`: `DesignSystem/` (look & feel), `Content/` (built-in texts), `Services/` (settings, speech, persistence), `Features/<Screen>/` (views), `types/` (models).
 
 ### Design system
-Monochrome editorial style (from `images/design.jpg`). `DesignSystem/Theme.swift` defines adaptive colors (`.ink`, `.paper`, `.mist`, `.inkSecondary`, `.hairline`) and `Font.serif(_:)` (New York, Dynamic-Type scaled). `Artwork.swift` draws `Blob`, `DotGrid`, `Hatch` and composed `EditorialArt` with `Shape`/`Canvas` (single draw call each). `Components.swift`: `.primary`/`.secondary` button styles, `SquareCheck`, `ReaderHeader` ("Step x/y" · bookmark · menu), `Chip`, `EditorialEmptyState`, `.toast(_:)`. Sheets must set `.tint(Color.ink)` themselves (they don't inherit the TabView tint).
+Monochrome, typography-led editorial style (derived from `images/design.jpg`, but with no decorative artwork: show prayer content instead). `DesignSystem/Theme.swift` defines adaptive colors (`.ink`, `.paper`, `.mist`, `.inkSecondary`, `.hairline`) and `Font.serif(_:)` (New York, Dynamic-Type scaled on iOS). `Components.swift`: `.primary`/`.secondary` button styles, `SquareCheck`, `KindSymbol`, `ReaderHeader` ("Step x/y" · bookmark · menu), `Chip`, `EditorialEmptyState`, `.toast(_:)`.
+
+### iOS / macOS
+All platform differences live in `DesignSystem/Platform.swift`: `PlatformColor` (UIColor/NSColor), adaptive colors, `scaledFontSize`, `IdleTimer`, and modifiers `inlineNavigationTitle()`, `readerChrome()`, `readerCover(item:)` (fullScreenCover on iOS, sheet on Mac), `pinnedSearchable`, `macSheetFrame`. Use these instead of iOS-only APIs (`navigationBarTitleDisplayMode`, `.toolbar(_, for: .navigationBar/.tabBar)`, `fullScreenCover`, `UIApplication`, `UIFontMetrics`); wrap anything else iOS-only (e.g. `AVAudioSession`, `ToolbarItemGroup(placement: .keyboard)`) in `#if os(iOS)`. `AttributedString` attributes must use the `.swiftUI` scope (AppKit has same-named ones). Reader keys: ← / → / space; ⌘N opens the composer. Sheets must set `.tint(Color.ink)` themselves (they don't inherit the TabView tint).
 
 ### Prayer model
 - `Prayer` (`types/Types.swift`): plain struct used by all views. `type: PrayerEnum` — `.single`, `.series`, `.rosary`, `.bead` (counted on a bead). Optional `caption` (e.g. mystery fruit/scripture; not persisted).
@@ -53,7 +59,7 @@ Monochrome editorial style (from `images/design.jpg`). `DesignSystem/Theme.swift
 `AppSettings` (`Services/AppSettings.swift`) is `@Observable`, injected with `.environment(settings)` and read via `@Environment(AppSettings.self)`. Each property persists to `UserDefaults` in `didSet` (missing keys fall back to defaults via `object(forKey:)`). Favourites are string keys: `builtin:<slug>`, `rosary`, `custom:<uuid>`.
 
 ### Navigation
-`ContentView` tabs: Today (`HomeView`), Library, My Prayers, Settings. One app-wide composer sheet (`ComposerSheet`, driven by `ComposerStart`: `.new(kind?)`, `.template`, `.edit(draft)`) is presented from `ContentView`; screens set the `composer` binding. The composer blocks swipe-dismiss while dirty and confirms before discarding.
+`ContentView` tabs (`.sidebarAdaptable`: tab bar on iPhone, sidebar on Mac/iPad): Today (`HomeView`), Library, My Prayers, Settings. One app-wide composer sheet (`ComposerSheet`, driven by `ComposerStart`: `.new(kind?)`, `.template`, `.edit(draft)`) is presented from `ContentView`; screens set the `composer` binding. The composer blocks swipe-dismiss while dirty and confirms before discarding.
 
 ### Tests
 `RosaryTests` (Swift Testing): rosary structure, weekday mysteries, library consistency, `BeadMap`, draft validation, `PrayerStore` round-trips on an in-memory container. `RosaryUITests`: smoke flows (rosary, library, compose); set `TEST_RUNNER_SCREENSHOT_DIR=<dir>` to save screenshots. Buttons using `.textCase(.uppercase)` expose uppercased accessibility labels — query them case-insensitively.

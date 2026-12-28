@@ -92,6 +92,7 @@ struct ComposerSheet: View {
             }
         }
         .tint(Color.ink)
+        .macSheetFrame(width: 640, height: 780)
         .interactiveDismissDisabled(isDirty)
         .confirmationDialog(
             draft.isExisting ? "Discard your changes?" : "Discard this prayer?",
@@ -184,11 +185,11 @@ struct KindPickerView: View {
                     .padding(.top, 6)
 
                 VStack(spacing: 14) {
-                    KindCard(kind: .single, art: .dots,
+                    KindCard(kind: .single,
                              blurb: "Write your own words: an intention, a family blessing, a novena prayer.") { onPick(.single) }
-                    KindCard(kind: .series, art: .hatch,
+                    KindCard(kind: .series,
                              blurb: "Chain prayers into a routine you can pray from start to finish.") { onPick(.series) }
-                    KindCard(kind: .rosary, art: .cloud,
+                    KindCard(kind: .rosary,
                              blurb: "Count prayers on beads: decades, chaplets, or a rosary with your own closing.") { onPick(.rosary) }
                 }
                 .padding(.top, 28)
@@ -223,23 +224,19 @@ struct KindPickerView: View {
             .padding(.bottom, 40)
         }
         .background(Color.paper)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 }
 
 private struct KindCard: View {
     let kind: DraftKind
-    let art: ArtStyle
     let blurb: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 16) {
-                EditorialArt(style: art)
-                    .frame(width: 84, height: 84)
-                    .background(Color.paper)
-                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                KindSymbol(kind: kind, size: 52)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(kind.title).font(.serif(21, relativeTo: .title3)).foregroundStyle(Color.ink)
                     Text(blurb).font(.footnote).foregroundStyle(Color.inkSecondary)

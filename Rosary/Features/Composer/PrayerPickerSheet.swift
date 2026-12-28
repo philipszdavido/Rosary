@@ -125,9 +125,9 @@ struct PrayerPickerSheet: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(Color.paper)
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search prayers or words")
+            .pinnedSearchable(text: $search, prompt: "Search prayers or words")
             .navigationTitle("Add prayers")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 if !selection.isEmpty {
@@ -154,6 +154,7 @@ struct PrayerPickerSheet: View {
             }
         }
         .tint(Color.ink)
+        .macSheetFrame(width: 560, height: 720)
     }
 
     private var addTitle: String {

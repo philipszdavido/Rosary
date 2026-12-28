@@ -7,7 +7,9 @@
 
 import SwiftUI
 import SwiftData
+#if os(iOS)
 import UIKit
+#endif
 
 enum AppTab: Hashable { case today, library, mine, settings }
 
@@ -31,7 +33,14 @@ struct ContentView: View {
                 SettingsView()
             }
         }
+        .tabViewStyle(.sidebarAdaptable)   // tab bar on iPhone, sidebar on Mac/iPad
         .tint(Color.ink)
+        .background {
+            // ⌘N: new prayer from anywhere (Mac, iPad keyboards).
+            Button("New Prayer") { composer = .new(nil) }
+                .keyboardShortcut("n", modifiers: .command)
+                .hidden()
+        }
         .sheet(item: $composer) { start in
             ComposerSheet(start: start) { _ in
                 if case .new = start { tab = .mine }
@@ -40,6 +49,7 @@ struct ContentView: View {
     }
 }
 
+#if os(iOS)
 /// Keep the edge swipe-back gesture working on screens that hide the navigation bar.
 extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
     override open func viewDidLoad() {
@@ -51,6 +61,7 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
         viewControllers.count > 1
     }
 }
+#endif
 
 #Preview {
     ContentView()

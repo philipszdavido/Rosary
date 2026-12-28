@@ -41,7 +41,7 @@ struct HomeView: View {
                     SectionHeading(title: "Quick prayers", kicker: "For any moment")
                         .pageMargin()
                         .padding(.top, 48)
-                    PrayerCarousel(items: PrayerLibrary.quick.map { CarouselItem(route: .library($0.slug), title: $0.title, subtitle: $0.category.rawValue) })
+                    PrayerCarousel(items: PrayerLibrary.quick.map { CarouselItem(route: .library($0.slug), title: $0.title, subtitle: $0.category.rawValue, preview: $0.preview) })
                         .padding(.top, 16)
 
                     ComposeCallout { composer = .new(nil) }
@@ -49,11 +49,13 @@ struct HomeView: View {
                         .padding(.top, 48)
                         .padding(.bottom, 40)
                 }
+                .readableWidth()
             }
             .background(Color.paper)
             .scrollIndicators(.hidden)
             .navigationDestination(for: PrayerRoute.self) { ReaderDestination(route: $0) }
-            .toolbar(.hidden, for: .navigationBar)
+            .hidesNavigationBar()
+            .macNavigationTitle("Today")
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
                 today = MysterySet.forDate()
             }
@@ -65,14 +67,15 @@ struct HomeView: View {
         var items: [CarouselItem] = []
         for key in settings.favorites.sorted() {
             if key == "rosary" {
-                items.append(CarouselItem(route: .rosary(today), title: "Holy Rosary", subtitle: today.title))
+                items.append(CarouselItem(route: .rosary(today), title: "Holy Rosary", subtitle: "Rosary", preview: today.title))
             } else if key.hasPrefix("builtin:"), let e = PrayerLibrary.bySlug[String(key.dropFirst(8))] {
-                items.append(CarouselItem(route: .library(e.slug), title: e.title, subtitle: e.category.rawValue))
+                items.append(CarouselItem(route: .library(e.slug), title: e.title, subtitle: e.category.rawValue, preview: e.preview))
             } else if key.hasPrefix("custom:"), let id = UUID(uuidString: String(key.dropFirst(7))) {
                 if let c = customs.first(where: { $0.id == id }) {
-                    items.append(CarouselItem(route: .customSeries(id), title: c.name, subtitle: c.isRosary ? "My rosary" : "My series"))
+                    items.append(CarouselItem(route: .customSeries(id), title: c.name, subtitle: c.isRosary ? "My rosary" : "My series",
+                                                 preview: "\(c.prayerSwiftDataItems.count) steps"))
                 } else if let s = singles.first(where: { $0.id == id }) {
-                    items.append(CarouselItem(route: .customSingle(id), title: s.name, subtitle: "My prayer"))
+                    items.append(CarouselItem(route: .customSingle(id), title: s.name, subtitle: "My prayer", preview: s.data.firstLine))
                 }
             }
         }
@@ -100,17 +103,15 @@ private struct Masthead: View {
 
 private struct RosaryCover: View {
     let set: MysterySet
+    static let numerals = ["I", "II", "III", "IV", "V"]
 
     var body: some View {
         NavigationLink(value: PrayerRoute.rosary(set)) {
             VStack(alignment: .leading, spacing: 0) {
-                EditorialArt(style: .cover)
-                    .frame(height: 300)
-
                 Text("Today")
                     .kickerStyle()
                     .pageMargin()
-                    .padding(.top, 24)
+                    .padding(.top, 12)
                 Text(set.title)
                     .font(.serif(38, relativeTo: .largeTitle))
                     .foregroundStyle(Color.ink)
@@ -123,6 +124,33 @@ private struct RosaryCover: View {
                     .foregroundStyle(Color.inkSecondary)
                     .pageMargin()
                     .padding(.top, 10)
+
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(set.mysteries.enumerated()), id: \.offset) { i, m in
+                        HStack(alignment: .firstTextBaseline, spacing: 14) {
+                            Text(Self.numerals[i])
+                                .font(.serif(15, weight: .semibold, relativeTo: .subheadline))
+                                .foregroundStyle(Color.inkSecondary)
+                                .frame(width: 28, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(m.title)
+                                    .font(.body.weight(.medium))
+                                    .foregroundStyle(Color.ink)
+                                Text("\(m.fruit) · \(m.scripture)")
+                                    .font(.footnote)
+                                    .foregroundStyle(Color.inkSecondary)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.vertical, 10)
+                        .overlay(alignment: .bottom) {
+                            if i < set.mysteries.count - 1 { Rectangle().fill(Color.hairline).frame(height: 1) }
+                        }
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .pageMargin()
+                .padding(.top, 20)
 
                 Text("Pray the Rosary")
                     .font(.system(.subheadline, weight: .semibold))
@@ -173,6 +201,7 @@ struct CarouselItem: Identifiable, Hashable {
     let route: PrayerRoute
     let title: String
     let subtitle: String
+    var preview: String = ""
     var id: PrayerRoute { route }
 }
 
@@ -182,21 +211,28 @@ private struct PrayerCarousel: View {
     var body: some View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 14) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
+                ForEach(items) { item in
                     NavigationLink(value: item.route) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            EditorialArt(style: ArtStyle.forIndex(i + 1))
-                                .frame(width: 168, height: 120)
-                                .background(Color.mist.opacity(0.35))
-                                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        VStack(alignment: .leading, spacing: 8) {
                             Text(item.subtitle).kickerStyle()
                             Text(item.title)
-                                .font(.serif(18, relativeTo: .headline))
+                                .font(.serif(19, relativeTo: .headline))
                                 .foregroundStyle(Color.ink)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
-                                .frame(width: 168, alignment: .leading)
+                            Spacer(minLength: 0)
+                            Text(item.preview)
+                                .font(.footnote)
+                                .foregroundStyle(Color.inkSecondary)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
                         }
+                        .padding(16)
+                        .frame(width: 200, height: 150, alignment: .topLeading)
+                        .background(
+                            RoundedRectangle(cornerRadius: Metrics.corner, style: .continuous)
+                                .strokeBorder(Color.hairline, lineWidth: 1)
+                        )
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PressableCardStyle())
@@ -225,14 +261,6 @@ private struct ComposeCallout: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            ZStack(alignment: .topTrailing) {
-                Color.mist
-                DotGrid(spacing: 8, radius: 0.8, color: .inkTertiary)
-                    .frame(width: 110, height: 80)
-                    .padding(12)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: Metrics.corner, style: .continuous))
-        )
+        .background(RoundedRectangle(cornerRadius: Metrics.corner, style: .continuous).fill(Color.mist))
     }
 }

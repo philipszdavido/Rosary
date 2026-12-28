@@ -95,7 +95,7 @@ struct SequenceEditor: View {
                 if new > old { withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } }
             }
         }
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Button {
@@ -109,10 +109,12 @@ struct SequenceEditor: View {
                 }
                 .disabled(draft.steps.isEmpty)
             }
+            #if os(iOS)
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button("Done") { titleFocused = false }.fontWeight(.semibold)
             }
+            #endif
         }
         .sheet(isPresented: $showPicker) {
             PrayerPickerSheet(isRosary: isRosary) { add($0) }
@@ -127,7 +129,7 @@ struct SequenceEditor: View {
         .sheet(isPresented: $writingNew) {
             StepEditorSheet(step: DraftStep(name: "", text: ""), isRosary: isRosary, isNew: true) { add([$0]) }
         }
-        .fullScreenCover(item: $preview) { ReaderView(session: $0.session) }
+        .readerCover(item: $preview) { ReaderView(session: $0.session) }
         .toast($toast)
         .onAppear { if draft.trimmedTitle.isEmpty && draft.steps.isEmpty { titleFocused = true } }
         .sensoryFeedback(.impact(weight: .light), trigger: draft.steps.count)
@@ -188,7 +190,6 @@ struct SequenceEditor: View {
 
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 14) {
-            EditorialArt(style: isRosary ? .cloud : .hatch).frame(height: 130)
             Text("No prayers yet").font(.serif(22, relativeTo: .title2)).foregroundStyle(Color.ink)
             Text(isRosary
                  ? "Add a whole decade in one tap, or pick prayers from the library and mark which ones are counted on beads."

@@ -240,18 +240,33 @@ struct Chip: View {
 struct EditorialEmptyState<Actions: View>: View {
     var title: String
     var message: String
-    var art: ArtStyle = .hatch
     @ViewBuilder var actions: () -> Actions
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            EditorialArt(style: art).frame(height: 160)
             Text(title).font(.serif(28, relativeTo: .title)).foregroundStyle(Color.ink)
             Text(message).font(.callout).foregroundStyle(Color.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             actions().padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - Kind symbol
+
+/// A small outlined square with a symbol that says what kind of prayer it is.
+struct KindSymbol: View {
+    let kind: DraftKind
+    var size: CGFloat = 42
+
+    var body: some View {
+        Image(systemName: kind.symbol)
+            .font(.system(size: size * 0.4, weight: .regular))
+            .foregroundStyle(Color.ink)
+            .frame(width: size, height: size)
+            .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Color.mist))
+            .accessibilityHidden(true)
     }
 }
 
