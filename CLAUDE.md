@@ -9,7 +9,7 @@ Rosary Companion: a SwiftUI + SwiftData iOS app for praying the Rosary and other
 Targets in `Rosary.xcodeproj`:
 - `Rosary` (iOS 18.2+) — the real app, sources in `Rosary/`.
 - `RosaryTests` (Swift Testing) / `RosaryUITests` (XCTest).
-- `Rosary for Mac` (macOS 26.0) — native macOS build of the same app. It compiles the shared `Rosary/` folder (minus `Info.plist`, `Assets.xcassets`, `Preview Content`, `prayers.json`, via a synchronized-group exception set) plus its own `Rosary for Mac/Assets.xcassets`. Its Swift settings match the iOS target (no default MainActor isolation). `Rosary for MacTests`/`UITests` are still template placeholders.
+- `Rosary for Mac` (macOS 15.0+, universal) — native macOS build of the same app. It compiles the shared `Rosary/` folder (minus `Info.plist`, `Assets.xcassets`, `Preview Content`, `prayers.json`, via a synchronized-group exception set) plus its own `Rosary for Mac/Assets.xcassets`. Its Swift settings match the iOS target (no default MainActor isolation). `Rosary for MacTests`/`UITests` are still template placeholders.
 
 The project uses file-system synchronized groups: new `.swift` files dropped into `Rosary/` are picked up automatically — no need to edit `project.pbxproj`.
 
@@ -21,6 +21,9 @@ xcodebuild build -project Rosary.xcodeproj -scheme Rosary -destination 'platform
 
 # Build (macOS)
 xcodebuild build -project Rosary.xcodeproj -scheme "Rosary for Mac" -destination 'platform=macOS'
+
+# Mac DMG (universal, ad-hoc signed, no developer account) -> build/RosaryCompanion-<version>.dmg
+./scripts/make-dmg.sh
 
 # Run all tests (uses Rosary.xctestplan: RosaryTests + RosaryUITests)
 xcodebuild test -project Rosary.xcodeproj -scheme Rosary -destination 'platform=iOS Simulator,name=iPhone 16'
